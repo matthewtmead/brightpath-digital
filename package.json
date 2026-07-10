@@ -1,0 +1,20 @@
+{
+  "name": "brightpath-site",
+  "version": "1.0.0",
+  "description": "BrightPath Digital — marketing site (SPR sandbox demo app)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "jest --ci --silent"
+  },
+  "jest": {
+    "testEnvironment": "node"
+  },
+  "dependencies": {
+    "express": "^4.19.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  }
+}

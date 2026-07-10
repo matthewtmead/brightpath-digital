@@ -1,0 +1,12 @@
+:root { --brand: #e85d26; --ink: #232323; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Helvetica Neue', Arial, sans-serif; color: var(--ink); line-height: 1.5; }
+.hero { background: linear-gradient(150deg, #2b1a12, #7a2f10); color: #fff; padding: 48px 24px 72px; }
+.hero nav .logo { font-weight: 800; letter-spacing: .04em; }
+.hero h1 { font-size: 2.4rem; margin: 40px 0 8px; }
+main { max-width: 640px; margin: 0 auto; padding: 40px 24px; }
+.contact label { display: block; margin-bottom: 14px; font-weight: 600; font-size: .9rem; }
+.contact input, .contact textarea { display: block; width: 100%; margin-top: 4px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font: inherit; }
+.contact button { background: var(--brand); color: #fff; border: 0; border-radius: 999px; padding: 12px 28px; font-weight: 700; cursor: pointer; }
+.form-status { min-height: 1.2em; font-size: .9rem; }
+footer { border-top: 1px solid #eee; padding: 24px; text-align: center; font-size: .85rem; color: #777; }
