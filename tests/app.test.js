@@ -13,6 +13,24 @@ describe('contact API', () => {
     expect(app.locals.submissions[0].email).toBe('grace@example.com');
   });
 
+  test('POST /api/contact stores UTM parameters from the payload', async () => {
+    const app = createApp();
+    const res = await request(app).post('/api/contact').send({
+      name: 'Grace Hopper',
+      email: 'grace@example.com',
+      message: 'Hi!',
+      utm_source: 'newsletter',
+      utm_medium: 'email',
+      utm_campaign: 'spring-launch',
+    });
+    expect(res.status).toBe(201);
+    expect(app.locals.submissions[0]).toMatchObject({
+      utm_source: 'newsletter',
+      utm_medium: 'email',
+      utm_campaign: 'spring-launch',
+    });
+  });
+
   test('POST /api/contact rejects an invalid submission', async () => {
     const app = createApp();
     const res = await request(app).post('/api/contact').send({ name: 'No Email' });

@@ -31,4 +31,28 @@ describe('validateContact', () => {
     const result = validateContact({ ...good, message: 'x'.repeat(2001) });
     expect(result.valid).toBe(false);
   });
+
+  test('carries through UTM parameters when present', () => {
+    const result = validateContact({
+      ...good,
+      utm_source: '  newsletter  ',
+      utm_medium: 'email',
+      utm_campaign: 'spring-launch',
+    });
+    expect(result.valid).toBe(true);
+    expect(result.data).toEqual({
+      ...good,
+      utm_source: 'newsletter',
+      utm_medium: 'email',
+      utm_campaign: 'spring-launch',
+    });
+  });
+
+  test('omits UTM parameters that are absent or blank', () => {
+    const result = validateContact({ ...good, utm_source: '   ', utm_medium: 'email' });
+    expect(result.valid).toBe(true);
+    expect(result.data).toEqual({ ...good, utm_medium: 'email' });
+    expect(result.data).not.toHaveProperty('utm_source');
+    expect(result.data).not.toHaveProperty('utm_campaign');
+  });
 });
