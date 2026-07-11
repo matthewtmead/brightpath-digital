@@ -31,4 +31,40 @@ describe('validateContact', () => {
     const result = validateContact({ ...good, message: 'x'.repeat(2001) });
     expect(result.valid).toBe(false);
   });
+
+  test('treats phone as optional', () => {
+    const result = validateContact(good);
+    expect(result.valid).toBe(true);
+    expect(result.data).not.toHaveProperty('phone');
+  });
+
+  test('accepts a well-formatted phone number and includes it in the payload', () => {
+    const result = validateContact({ ...good, phone: '(555) 123-4567' });
+    expect(result.valid).toBe(true);
+    expect(result.data.phone).toBe('(555) 123-4567');
+  });
+
+  test('rejects phone with too few digits', () => {
+    const result = validateContact({ ...good, phone: '12345' });
+    expect(result.valid).toBe(false);
+    expect(result.errors.phone).toMatch(/phone/i);
+  });
+
+  test('rejects phone with too many digits', () => {
+    const result = validateContact({ ...good, phone: '1234567890123456' });
+    expect(result.valid).toBe(false);
+    expect(result.errors.phone).toMatch(/phone/i);
+  });
+
+  test('rejects phone with disallowed characters', () => {
+    const result = validateContact({ ...good, phone: '555-CALL-NOW' });
+    expect(result.valid).toBe(false);
+    expect(result.errors.phone).toMatch(/phone/i);
+  });
+
+  test('trims whitespace from phone', () => {
+    const result = validateContact({ ...good, phone: '  555 123 4567  ' });
+    expect(result.valid).toBe(true);
+    expect(result.data.phone).toBe('555 123 4567');
+  });
 });
