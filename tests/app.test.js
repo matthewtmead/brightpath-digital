@@ -27,3 +27,21 @@ describe('contact API', () => {
     expect(res.body.status).toBe('ok');
   });
 });
+
+describe('homepage footer', () => {
+  test('GET / shows the server-provided build date', async () => {
+    const priorBuildDate = process.env.BUILD_DATE;
+    process.env.BUILD_DATE = '2026-07-11';
+    try {
+      const res = await request(createApp()).get('/');
+      expect(res.status).toBe(200);
+      expect(res.text).toContain('Last updated: 2026-07-11');
+    } finally {
+      if (priorBuildDate === undefined) {
+        delete process.env.BUILD_DATE;
+      } else {
+        process.env.BUILD_DATE = priorBuildDate;
+      }
+    }
+  });
+});
