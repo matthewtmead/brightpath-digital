@@ -1,17 +1,38 @@
 // Contact form: submit as JSON, show inline status.
 (function () {
-  const form = document.getElementById('contactForm');
-  const status = document.getElementById('formStatus');
-  if (!form) return;
+  const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign'];
 
-  function buildPayload(formEl) {
+  // Pull known UTM params out of a URL query string (e.g. window.location.search).
+  function readUtmParams(search) {
+    const params = new URLSearchParams(search || '');
+    const utm = {};
+    UTM_KEYS.forEach((key) => {
+      const value = params.get(key);
+      if (value) utm[key] = value;
+    });
+    return utm;
+  }
+
+  function buildPayload(formEl, search) {
     const fd = new FormData(formEl);
     return {
       name: fd.get('name') || '',
       email: fd.get('email') || '',
       message: fd.get('message') || '',
+      ...readUtmParams(search),
     };
   }
+
+  // Expose for unit tests (Node/Jest); the browser runtime skips this branch.
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { readUtmParams, buildPayload };
+  }
+
+  if (typeof document === 'undefined') return;
+
+  const form = document.getElementById('contactForm');
+  const status = document.getElementById('formStatus');
+  if (!form) return;
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -20,7 +41,7 @@
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(buildPayload(form)),
+        body: JSON.stringify(buildPayload(form, window.location.search)),
       });
       const body = await res.json();
       if (body.ok) {
