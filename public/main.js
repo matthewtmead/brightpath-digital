@@ -9,6 +9,7 @@
     return {
       name: fd.get('name') || '',
       email: fd.get('email') || '',
+      phone: fd.get('phone') || '',
       message: fd.get('message') || '',
     };
   }
