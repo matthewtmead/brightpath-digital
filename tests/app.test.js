@@ -27,3 +27,11 @@ describe('contact API', () => {
     expect(res.body.status).toBe('ok');
   });
 });
+
+describe('home page footer', () => {
+  test('GET / shows the server-provided last updated date', async () => {
+    const res = await request(createApp({ buildDate: '2026-07-13' })).get('/');
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('Last updated: 2026-07-13');
+  });
+});

@@ -1,13 +1,23 @@
 // BrightPath Digital marketing site — Express app.
 // Kept intentionally small: static pages plus a JSON contact API.
 const express = require('express');
+const fs = require('fs');
 const path = require('path');
 const { validateContact } = require('./contact');
 
-function createApp() {
+function createApp({ buildDate } = {}) {
   const app = express();
   app.use(express.json());
-  app.use(express.static(path.join(__dirname, '..', 'public')));
+
+  // Home page is rendered with a server-provided build date in the footer so
+  // visitors can see when the site was last updated.
+  const lastUpdated = buildDate || new Date().toISOString().slice(0, 10);
+  const homePage = fs
+    .readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8')
+    .replace('{{lastUpdated}}', lastUpdated);
+  app.get('/', (_req, res) => res.type('html').send(homePage));
+
+  app.use(express.static(path.join(__dirname, '..', 'public'), { index: false }));
 
   // Contact form submissions land here; in production this would enqueue to a CRM.
   const submissions = [];
