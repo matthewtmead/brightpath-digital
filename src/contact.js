@@ -2,6 +2,10 @@
 // keep messages user-friendly and specific.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Optional attribution fields captured from the page URL. They never fail
+// validation; blank or non-string values are simply dropped.
+const UTM_FIELDS = ['utm_source', 'utm_medium', 'utm_campaign'];
+
 function validateContact(body) {
   const errors = {};
   const name = typeof body.name === 'string' ? body.name.trim() : '';
@@ -18,11 +22,16 @@ function validateContact(body) {
   if (message.length > 2000) errors.message = 'Message must be under 2000 characters.';
 
   const valid = Object.keys(errors).length === 0;
-  return {
-    valid,
-    errors,
-    data: valid ? { name, email, message } : null,
-  };
+  let data = null;
+  if (valid) {
+    data = { name, email, message };
+    for (const field of UTM_FIELDS) {
+      const value = typeof body[field] === 'string' ? body[field].trim() : '';
+      if (value) data[field] = value;
+    }
+  }
+
+  return { valid, errors, data };
 }
 
 module.exports = { validateContact };
