@@ -13,6 +13,25 @@ describe('contact API', () => {
     expect(app.locals.submissions[0].email).toBe('grace@example.com');
   });
 
+  test('POST /api/contact stores an optional phone in the payload', async () => {
+    const app = createApp();
+    const res = await request(app)
+      .post('/api/contact')
+      .send({ name: 'Grace Hopper', email: 'grace@example.com', phone: '(555) 123-4567', message: 'Hi!' });
+    expect(res.status).toBe(201);
+    expect(app.locals.submissions[0].phone).toBe('(555) 123-4567');
+  });
+
+  test('POST /api/contact rejects a malformed phone', async () => {
+    const app = createApp();
+    const res = await request(app)
+      .post('/api/contact')
+      .send({ name: 'Grace Hopper', email: 'grace@example.com', phone: '123', message: 'Hi!' });
+    expect(res.status).toBe(400);
+    expect(res.body.errors.phone).toBeDefined();
+    expect(app.locals.submissions).toHaveLength(0);
+  });
+
   test('POST /api/contact rejects an invalid submission', async () => {
     const app = createApp();
     const res = await request(app).post('/api/contact').send({ name: 'No Email' });
