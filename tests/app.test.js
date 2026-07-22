@@ -21,6 +21,24 @@ describe('contact API', () => {
     expect(app.locals.submissions).toHaveLength(0);
   });
 
+  test('POST /api/contact stores UTM params with the submission', async () => {
+    const app = createApp();
+    const res = await request(app).post('/api/contact').send({
+      name: 'Grace Hopper',
+      email: 'grace@example.com',
+      message: 'Hi!',
+      utm_source: 'google',
+      utm_medium: 'cpc',
+      utm_campaign: 'spring_sale',
+    });
+    expect(res.status).toBe(201);
+    expect(app.locals.submissions[0].utm).toEqual({
+      source: 'google',
+      medium: 'cpc',
+      campaign: 'spring_sale',
+    });
+  });
+
   test('GET /api/health responds ok', async () => {
     const res = await request(createApp()).get('/api/health');
     expect(res.status).toBe(200);
