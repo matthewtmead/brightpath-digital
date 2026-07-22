@@ -31,4 +31,27 @@ describe('validateContact', () => {
     const result = validateContact({ ...good, message: 'x'.repeat(2001) });
     expect(result.valid).toBe(false);
   });
+
+  test('passes UTM params through to data when present', () => {
+    const result = validateContact({
+      ...good,
+      utm_source: '  google ',
+      utm_medium: 'cpc',
+      utm_campaign: 'spring_sale',
+    });
+    expect(result.valid).toBe(true);
+    expect(result.data.utm).toEqual({ source: 'google', medium: 'cpc', campaign: 'spring_sale' });
+  });
+
+  test('omits UTM entirely when no params are provided', () => {
+    const result = validateContact(good);
+    expect(result.valid).toBe(true);
+    expect(result.data).not.toHaveProperty('utm');
+  });
+
+  test('keeps only the UTM params that have values', () => {
+    const result = validateContact({ ...good, utm_source: 'newsletter', utm_medium: '   ' });
+    expect(result.valid).toBe(true);
+    expect(result.data.utm).toEqual({ source: 'newsletter' });
+  });
 });
