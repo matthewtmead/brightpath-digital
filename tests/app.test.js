@@ -27,3 +27,13 @@ describe('contact API', () => {
     expect(res.body.status).toBe('ok');
   });
 });
+
+describe('landing page', () => {
+  test('GET / renders a last updated date in the footer', async () => {
+    const res = await request(createApp()).get('/');
+    expect(res.status).toBe(200);
+    expect(res.text).toMatch(/Last updated: \d{4}-\d{2}-\d{2}/);
+    // The build-date placeholder must be substituted server-side.
+    expect(res.text).not.toContain('{{BUILD_DATE}}');
+  });
+});
